@@ -8,20 +8,22 @@ Unlike the current version of the original, this version includes a built-in col
 
 ## Features
 
-* Single HTML file (`index.html`)
+* Self-contained HTML files with no shared runtime assets
 * No ads
 * No dependencies
 * No build step
 * Works entirely offline
+* Light and dark themes with a remembered preference
+* English and Swedish versions (`index.html` and `index.sv.html`)
 * Choose to write from a prompt or start with a blank page
 * Word-count or time-based writing sessions
 * Prompt text is pre-filled but does not count toward your word goal
-* Optional Hardcore Mode
+* Optional append-only Hardcore Mode that blurs completed words after a short delay
 * Export or copy completed drafts
 
 ## Running
 
-Simply open `index.html` in your web browser.
+Open `index.html` in your web browser. For the Swedish version, open `index.sv.html`.
 
 No installation, server, or internet connection is required.
 
@@ -44,4 +46,3 @@ This is an independent hobby project and is not affiliated with or endorsed by S
 ## License
 
 The Most Risky Writing App is released under the MIT license. See `LICENSE`.
-

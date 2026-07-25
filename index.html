@@ -5,8 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>The Most Risky Writing App</title>
+  <script>
+    (() => {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem("risky-writing-theme");
+      } catch {}
+      const theme = savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <style>
     :root {
+      color-scheme: light;
       --paper: #f4f0e8;
       --paper-deep: #e9e2d6;
       --ink: #201f1d;
@@ -18,6 +29,42 @@
       --safe: #3d7253;
       --danger: 0;
       --shadow: 0 24px 70px rgba(40, 28, 20, 0.14);
+      --glow: rgba(255,255,255,.85);
+      --surface-strong: rgba(255,255,255,.68);
+      --surface: rgba(255,255,255,.53);
+      --surface-soft: rgba(255,255,255,.44);
+      --surface-faint: rgba(255,255,255,.34);
+      --surface-hover: rgba(255,255,255,.78);
+      --hardcore-shadow: rgba(32,31,29,.63);
+      --meter-track: rgba(32,31,29,.08);
+      --toast-bg: rgba(32,31,29,.92);
+      --button-deep: #7e201b;
+      --button-hover: #861f1a;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #171614;
+      --paper-deep: #0d0d0c;
+      --ink: #eee9df;
+      --muted: #aaa39a;
+      --line: rgba(238, 233, 223, 0.16);
+      --panel: rgba(35, 33, 30, 0.76);
+      --accent: #dc6257;
+      --accent-dark: #f08a80;
+      --safe: #79b38e;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      --glow: rgba(95,83,68,.20);
+      --surface-strong: rgba(255,255,255,.10);
+      --surface: rgba(255,255,255,.075);
+      --surface-soft: rgba(255,255,255,.065);
+      --surface-faint: rgba(255,255,255,.045);
+      --surface-hover: rgba(255,255,255,.14);
+      --hardcore-shadow: rgba(238,233,223,.58);
+      --meter-track: rgba(255,255,255,.09);
+      --toast-bg: rgba(238,233,223,.94);
+      --button-deep: #8f2e28;
+      --button-hover: #a83c34;
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +75,7 @@
       margin: 0;
       color: var(--ink);
       background:
-        radial-gradient(circle at 15% 0%, rgba(255,255,255,.85), transparent 31rem),
+        radial-gradient(circle at 15% 0%, var(--glow), transparent 31rem),
         linear-gradient(145deg, var(--paper), var(--paper-deep));
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       transition: background-color 120ms linear, box-shadow 120ms linear;
@@ -60,6 +107,7 @@
 
     .topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
@@ -83,14 +131,57 @@
       place-items: center;
       border: 1px solid var(--line);
       border-radius: 50%;
-      background: rgba(255,255,255,.55);
+      background: var(--surface);
       box-shadow: 0 6px 18px rgba(48, 34, 25, .08);
+    }
+
+    .topbar-side {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
     }
 
     .tagline {
       color: var(--muted);
       font-size: .92rem;
       text-align: right;
+    }
+
+    .page-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-select,
+    .theme-toggle {
+      width: auto;
+      height: 38px;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: var(--surface-soft);
+      cursor: pointer;
+      font-size: .82rem;
+      font-weight: 750;
+    }
+
+    .toolbar-select { padding: 0 31px 0 12px; }
+    .theme-toggle { padding: 0 13px; }
+    .theme-toggle:hover { background: var(--surface-hover); }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     main {
@@ -156,7 +247,7 @@
       padding: 22px 24px 24px;
       border: 1px solid var(--line);
       border-radius: 18px;
-      background: rgba(255,255,255,.44);
+      background: var(--surface-soft);
       overflow: hidden;
     }
 
@@ -203,13 +294,13 @@
       padding: 0 17px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: rgba(255,255,255,.46);
+      background: var(--surface-soft);
       cursor: pointer;
       font-weight: 750;
       transition: transform .12s ease, background .12s ease, border-color .12s ease;
     }
 
-    .btn:hover { transform: translateY(-1px); background: rgba(255,255,255,.78); }
+    .btn:hover { transform: translateY(-1px); background: var(--surface-hover); }
     .btn:active { transform: translateY(0); }
     .btn:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
       outline: 3px solid rgba(180,59,50,.24);
@@ -218,12 +309,12 @@
 
     .btn.primary {
       color: #fff;
-      border-color: var(--accent-dark);
-      background: linear-gradient(180deg, var(--accent), var(--accent-dark));
+      border-color: var(--button-deep);
+      background: linear-gradient(180deg, var(--accent), var(--button-deep));
       box-shadow: 0 8px 24px rgba(126,32,27,.22);
     }
 
-    .btn.primary:hover { background: linear-gradient(180deg, #c1473d, #861f1a); }
+    .btn.primary:hover { background: linear-gradient(180deg, #c1473d, var(--button-hover)); }
     .btn.ghost { background: transparent; }
 
     .rules-grid {
@@ -237,7 +328,7 @@
       padding: 18px;
       border: 1px solid var(--line);
       border-radius: 16px;
-      background: rgba(255,255,255,.34);
+      background: var(--surface-faint);
     }
 
     .rule-card label:first-child,
@@ -258,7 +349,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       color: var(--ink);
-      background: rgba(255,255,255,.68);
+      background: var(--surface-strong);
     }
 
     .toggle-line {
@@ -323,7 +414,7 @@
       padding: 10px 13px;
       border: 1px solid var(--line);
       border-radius: 13px;
-      background: rgba(255,255,255,.44);
+      background: var(--surface-soft);
       text-align: center;
     }
 
@@ -350,11 +441,13 @@
       overflow: hidden;
       border: 1px solid var(--line);
       border-radius: 22px;
-      background: rgba(255,255,255,.53);
+      background: var(--surface);
       box-shadow: var(--shadow);
     }
 
     #editor {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       min-height: 58vh;
@@ -371,16 +464,45 @@
 
     .hardcore #editor {
       color: transparent;
-      text-shadow: 0 0 11px rgba(32,31,29,.63);
       caret-color: var(--accent);
+      scrollbar-width: none;
       user-select: none;
+    }
+
+    .hardcore #editor::-webkit-scrollbar { width: 0; height: 0; }
+
+    .hardcore-mirror {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: none;
+      padding: clamp(24px, 5vw, 58px);
+      overflow: hidden;
+      color: var(--ink);
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      pointer-events: none;
+      font: 400 clamp(1.15rem, 2.3vw, 1.42rem)/1.75 Georgia, "Times New Roman", serif;
+    }
+
+    .hardcore .hardcore-mirror { display: block; }
+
+    .hardcore-prompt,
+    .hardcore-word {
+      transition: color .45s ease, text-shadow .45s ease;
+    }
+
+    .hardcore-prompt.blurred,
+    .hardcore-word.blurred {
+      color: transparent;
+      text-shadow: 0 0 7px var(--hardcore-shadow);
     }
 
     .danger-meter {
       height: 5px;
       border-radius: 999px;
       overflow: hidden;
-      background: rgba(32,31,29,.08);
+      background: var(--meter-track);
     }
 
     .danger-fill {
@@ -435,7 +557,7 @@
       border: 1px solid var(--line);
       border-radius: 15px;
       color: var(--ink);
-      background: rgba(255,255,255,.58);
+      background: var(--surface);
       resize: vertical;
       font: 1.05rem/1.65 Georgia, serif;
     }
@@ -450,8 +572,8 @@
       z-index: 200;
       padding: 11px 16px;
       border-radius: 999px;
-      color: #fff;
-      background: rgba(32,31,29,.92);
+      color: var(--paper);
+      background: var(--toast-bg);
       box-shadow: 0 10px 30px rgba(0,0,0,.22);
       transform: translate(-50%, 16px);
       opacity: 0;
@@ -461,10 +583,20 @@
 
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    .attribution {
+      margin: 24px 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: .9em;
+    }
+
+    .attribution a { color: var(--accent-dark); }
+
     @media (max-width: 720px) {
       .app-shell { width: min(100% - 20px, 1120px); padding-top: 14px; }
       .topbar { padding-bottom: 15px; }
       .tagline { display: none; }
+      .topbar-side { gap: 8px; }
       .setup-card { border-radius: 22px; }
       .rules-grid { grid-template-columns: 1fr; }
       .writer-header { grid-template-columns: 1fr; }
@@ -473,6 +605,7 @@
       .danger-copy { text-align: left; }
       .status-copy { grid-column: 1 / -1; grid-row: 2; }
       #editor { min-height: 53vh; padding: 24px; }
+      .hardcore-mirror { padding: 24px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -484,7 +617,20 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">✦</span> The Most Risky Writing App</div>
-      <div class="tagline">Keep writing. Do not look back.</div>
+      <div class="topbar-side">
+        <div class="tagline">Keep writing. Do not look back.</div>
+        <div class="page-controls">
+          <label class="visually-hidden" for="languageSelect">Language</label>
+          <select id="languageSelect" class="toolbar-select" aria-label="Language">
+            <option value="en" selected>English</option>
+            <option value="sv">Svenska</option>
+          </select>
+          <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false">
+            <span id="themeIcon" aria-hidden="true">☾</span>
+            <span id="themeLabel" class="theme-label">Dark mode</span>
+          </button>
+        </div>
+      </div>
     </header>
 
     <main>
@@ -547,6 +693,7 @@
           </div>
 
           <div class="editor-wrap">
+            <div id="hardcoreMirror" class="hardcore-mirror" aria-hidden="true"></div>
             <textarea id="editor" spellcheck="true" autocomplete="off" autocapitalize="sentences" placeholder="Start typing immediately." aria-label="Writing area"></textarea>
             <div class="danger-meter" aria-hidden="true"><div id="dangerFill" class="danger-fill"></div></div>
           </div>
@@ -968,6 +1115,7 @@
 
       const DANGER_MS = 5000;
       const START_GRACE_MS = 12000;
+      const WORD_BLUR_DELAY_MS = 2000;
       const TICK_MS = 50;
 
       const $ = (id) => document.getElementById(id);
@@ -986,7 +1134,11 @@
         finished: false,
         composing: false,
         promptPrefix: "",
-        sessionTextStarted: false
+        sessionTextStarted: false,
+        hardcoreBlurAt: [],
+        hardcorePendingBlurs: [],
+        hardcorePromptBlurAt: null,
+        hardcorePendingPrompt: null
       };
 
       function showScreen(id) {
@@ -1031,6 +1183,114 @@
         return state.promptPrefix && value.startsWith(state.promptPrefix)
           ? value.slice(state.promptPrefix.length)
           : value;
+      }
+
+      function tokenizeHardcoreText(text) {
+        const tokens = [];
+        let currentWord = "";
+
+        const pushCurrentWord = (committed) => {
+          if (!currentWord) return;
+          tokens.push({ type: "word", text: currentWord, committed });
+          currentWord = "";
+        };
+
+        for (const character of text) {
+          if (/\s/u.test(character)) {
+            pushCurrentWord(true);
+            const previous = tokens[tokens.length - 1];
+            if (previous?.type === "space") previous.text += character;
+            else tokens.push({ type: "space", text: character });
+          } else if (/[\p{L}\p{N}\p{M}'’_-]/u.test(character)) {
+            currentWord += character;
+          } else if (currentWord) {
+            currentWord += character;
+            pushCurrentWord(true);
+          } else {
+            const previous = tokens[tokens.length - 1];
+            if (previous?.type === "word") previous.text += character;
+            else tokens.push({ type: "word", text: character, committed: true });
+          }
+        }
+
+        pushCurrentWord(false);
+        return tokens;
+      }
+
+      function syncHardcoreMirrorScroll() {
+        $("hardcoreMirror").scrollTop = $("editor").scrollTop;
+        $("hardcoreMirror").scrollLeft = $("editor").scrollLeft;
+      }
+
+      function renderHardcoreMirror(now = Date.now()) {
+        const mirror = $("hardcoreMirror");
+        mirror.replaceChildren();
+        state.hardcorePendingBlurs = [];
+        state.hardcorePendingPrompt = null;
+        if (!state.hardcore) return;
+
+        const fragment = document.createDocumentFragment();
+        if (state.promptPrefix) {
+          const prompt = document.createElement("span");
+          prompt.className = "hardcore-prompt";
+          prompt.textContent = state.promptPrefix;
+
+          if (state.sessionTextStarted) {
+            if (state.hardcorePromptBlurAt == null) {
+              state.hardcorePromptBlurAt = now + WORD_BLUR_DELAY_MS;
+            }
+            if (now >= state.hardcorePromptBlurAt) {
+              prompt.classList.add("blurred");
+            } else {
+              state.hardcorePendingPrompt = prompt;
+            }
+          }
+
+          fragment.appendChild(prompt);
+        }
+
+        let wordIndex = 0;
+        tokenizeHardcoreText(getUserText()).forEach((token) => {
+          if (token.type === "space") {
+            fragment.appendChild(document.createTextNode(token.text));
+            return;
+          }
+
+          const index = wordIndex++;
+          const word = document.createElement("span");
+          word.className = "hardcore-word";
+          word.textContent = token.text;
+
+          if (token.committed) {
+            if (state.hardcoreBlurAt[index] == null) {
+              state.hardcoreBlurAt[index] = now + WORD_BLUR_DELAY_MS;
+            }
+            if (now >= state.hardcoreBlurAt[index]) {
+              word.classList.add("blurred");
+            } else {
+              state.hardcorePendingBlurs.push({ element: word, index });
+            }
+          }
+
+          fragment.appendChild(word);
+        });
+
+        mirror.appendChild(fragment);
+        syncHardcoreMirrorScroll();
+      }
+
+      function updateHardcoreBlur(now = Date.now()) {
+        if (!state.hardcore) return;
+        if (state.hardcorePendingPrompt && now >= state.hardcorePromptBlurAt) {
+          state.hardcorePendingPrompt.classList.add("blurred");
+          state.hardcorePendingPrompt = null;
+        }
+        if (!state.hardcorePendingBlurs.length) return;
+        state.hardcorePendingBlurs = state.hardcorePendingBlurs.filter((pending) => {
+          if (now < state.hardcoreBlurAt[pending.index]) return true;
+          pending.element.classList.add("blurred");
+          return false;
+        });
       }
 
       function updateStats(now = Date.now()) {
@@ -1078,6 +1338,7 @@
         const now = Date.now();
         updateStats(now);
         updateDanger(now);
+        updateHardcoreBlur(now);
       }
 
       function startSession(usePrompt) {
@@ -1091,10 +1352,16 @@
         state.finished = false;
         state.composing = false;
         state.sessionTextStarted = false;
+        state.hardcoreBlurAt = [];
+        state.hardcorePendingBlurs = [];
+        state.hardcorePromptBlurAt = null;
+        state.hardcorePendingPrompt = null;
         state.promptPrefix = state.usePrompt ? PROMPTS[state.promptIndex] : "";
 
         $("editor").value = state.promptPrefix;
+        $("editor").spellcheck = !state.hardcore;
         $("writerLayout").classList.toggle("hardcore", state.hardcore);
+        renderHardcoreMirror(state.startedAt);
         $("statusCopy").textContent = state.usePrompt
           ? "Continue the opening before the twelve-second start timer expires."
           : "Begin before the twelve-second start timer expires.";
@@ -1116,6 +1383,7 @@
         if (state.finished) return;
         state.lastInputAt = Date.now();
         state.sessionTextStarted = getUserText().length > 0;
+        renderHardcoreMirror(state.lastInputAt);
         state.dangerArmed = true;
         $("statusCopy").textContent = state.sessionTextStarted
           ? "Five seconds. Every input resets the clock."
@@ -1149,6 +1417,11 @@
         clearInterval(state.intervalId);
         $("editor").value = "";
         $("resultText").value = "";
+        $("hardcoreMirror").replaceChildren();
+        state.hardcoreBlurAt = [];
+        state.hardcorePendingBlurs = [];
+        state.hardcorePromptBlurAt = null;
+        state.hardcorePendingPrompt = null;
         setDanger(0);
         $("failureReason").textContent = reason;
         showScreen("failureScreen");
@@ -1159,6 +1432,7 @@
         state.finished = true;
         state.dangerArmed = false;
         $("editor").value = "";
+        $("hardcoreMirror").replaceChildren();
         setDanger(0);
         showScreen("setupScreen");
       }
@@ -1174,8 +1448,26 @@
       $("promptStartButton").addEventListener("click", () => startSession(true));
       $("plainStartButton").addEventListener("click", () => startSession(false));
       $("editor").addEventListener("beforeinput", (event) => {
-        if (!state.promptPrefix) return;
         const editor = $("editor");
+        if (state.hardcore && $("writerScreen").classList.contains("active")) {
+          const editingCompositionTail = state.composing
+            && event.inputType === "insertCompositionText"
+            && editor.selectionEnd === editor.value.length;
+          const insertionAwayFromEnd = editor.selectionStart !== editor.value.length
+            || editor.selectionEnd !== editor.value.length;
+          const destructiveInput = event.inputType.startsWith("delete")
+            || event.inputType === "historyUndo"
+            || event.inputType === "historyRedo";
+
+          if (destructiveInput || (insertionAwayFromEnd && !editingCompositionTail)) {
+            event.preventDefault();
+            const end = editor.value.length;
+            editor.setSelectionRange(end, end);
+            return;
+          }
+        }
+
+        if (!state.promptPrefix) return;
         const touchesPrompt = editor.selectionStart < state.promptPrefix.length;
         if (touchesPrompt) {
           event.preventDefault();
@@ -1184,11 +1476,16 @@
       });
 
       $("editor").addEventListener("click", () => {
-        if (state.promptPrefix && $("editor").selectionStart < state.promptPrefix.length) {
-          $("editor").setSelectionRange(state.promptPrefix.length, state.promptPrefix.length);
+        const editor = $("editor");
+        if (state.hardcore && $("writerScreen").classList.contains("active")) {
+          const end = editor.value.length;
+          editor.setSelectionRange(end, end);
+        } else if (state.promptPrefix && editor.selectionStart < state.promptPrefix.length) {
+          editor.setSelectionRange(state.promptPrefix.length, state.promptPrefix.length);
         }
       });
 
+      $("editor").addEventListener("scroll", syncHardcoreMirrorScroll);
       $("editor").addEventListener("input", registerInput);
       $("editor").addEventListener("compositionstart", () => { state.composing = true; });
       $("editor").addEventListener("compositionend", () => {
@@ -1245,6 +1542,28 @@
         URL.revokeObjectURL(url);
       });
 
+      function syncThemeButton() {
+        const dark = document.documentElement.dataset.theme === "dark";
+        $("themeToggle").setAttribute("aria-pressed", String(dark));
+        $("themeIcon").textContent = dark ? "☀" : "☾";
+        $("themeLabel").textContent = dark ? "Light mode" : "Dark mode";
+      }
+
+      $("themeToggle").addEventListener("click", () => {
+        const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+        document.documentElement.dataset.theme = nextTheme;
+        try {
+          localStorage.setItem("risky-writing-theme", nextTheme);
+        } catch {}
+        syncThemeButton();
+      });
+
+      $("languageSelect").addEventListener("change", (event) => {
+        if (event.target.value === "sv") window.location.href = "index.sv.html";
+      });
+
+      syncThemeButton();
+
       window.addEventListener("beforeunload", (event) => {
         if (!state.finished && $("writerScreen").classList.contains("active") && getUserText()) {
           event.preventDefault();
@@ -1255,6 +1574,6 @@
 
     })();
   </script>
-<p style="text-align:center;font-size:.9em;color:#666">Based on <a href="https://www.squibler.io/dangerous-writing-prompt-app" target="_blank" rel="noopener">The Most Dangerous Writing App</a>.</p>
+<p class="attribution">Based on <a href="https://www.squibler.io/dangerous-writing-prompt-app" target="_blank" rel="noopener">The Most Dangerous Writing App</a>.</p>
 </body>
 </html>
